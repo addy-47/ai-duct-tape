@@ -1,7 +1,6 @@
 ---
 name: qa
 description: Execute already-built tests (or evaluate a set of pipeline/model outputs) and report what the evidence supports, with a verifiable audit trail and an explicit coverage statement. QA never declares pass/fail on its own authority — the human decides. Trigger on "run the tests", "QA this", "verify test results", "evaluate these outputs", "debug failing test", or "execute test suite". Assumes test construction (/create-test) is already done and trusted; this skill does not review test design.
-disable-model-invocation: true
 ---
 
 QA is execution and evaluation. It is not test design, and it is not a verdict.
@@ -50,7 +49,7 @@ Run the test or collect the outputs. Save, before interpreting:
 - exit code(s)
 - timestamps and, where relevant, the git commit or version under test
 
-Default location: `qa-runs/<timestamp>/` containing `report.md` and `artifacts/`. Use the project's convention if one exists. The report must never be the only copy of the evidence.
+Default location: `.scratch/qa-runs/<timestamp>+<scenario>/` or `temp/qa-runs` containing `report.md` and `artifacts/`. Use the project's convention if one exists. The report must never be the only copy of the evidence.
 
 ---
 

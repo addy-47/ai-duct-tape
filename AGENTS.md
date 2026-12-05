@@ -21,6 +21,7 @@ Skills live once here in `skills/` and reach agent hosts via symlinks:
 skills/                          source of truth (edit only here)
 ~/.agents/skills/<name>          -> /home/addy/projects/ai-duct-tape/skills/<name>
 ~/.gemini/config/skills/<name>   -> /home/addy/projects/ai-duct-tape/skills/<name>
+~/.config/opencode/skills/<name> -> /home/addy/projects/ai-duct-tape/skills/<name>
 ```
 
 A few directories in those locations are real, not symlinks — they are **third-party** installs
@@ -28,7 +29,7 @@ A few directories in those locations are real, not symlinks — they are **third
 After adding or renaming a skill here, re-create its symlink in each location:
 
 ```sh
-for d in ~/.agents/skills ~/.gemini/config/skills; do
+for d in ~/.agents/skills ~/.gemini/config/skills ~/.config/opencode/skills; do
   ln -s "/home/addy/projects/ai-duct-tape/skills/<name>" "$d/<name>"
 done
 ```

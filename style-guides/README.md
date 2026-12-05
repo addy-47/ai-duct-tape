@@ -6,7 +6,7 @@ Per-language and cross-cutting engineering standards. **Agents doing write opera
 
 | File | Scope |
 |---|---|
-| `general.md` | Language-agnostic best practices — applies to every stack: modularity, API standardization, CLI discipline, security, Docker, `.gitignore`. Read this **always**. |
+| `general.md` | Language-agnostic best practices — applies to every stack: modularity, feature-first layout and leaf packages, middleware-first cross-cutting concerns, naming, no-shims/file-size rules, POC→production promotion, API standardization, CLI discipline, security, Docker, `.gitignore`. Read this **always**. |
 | `testing.md` | Binding cross-stack test contract: levels by what they prove, one file per seam, the intent block with `MUTANT`, assertion rules (quiescence, no swallowed failures), local-run default with `unverified` reporting, fold/prune/rename, findings, plus eval and benchmark execution standards. |
 | `design.md` | Stack-agnostic UI/UX & design standards: design tokens, typography, copy architecture (`<xxx>Copy.ts`), layman language rules, gesture contracts, interactive states, accessibility (WCAG AA), and CSS conventions. |
 | `typescript-react.md` | TypeScript / React architecture, state management, hook order, selectors, dormant subtrees, timer and GPU teardown, typed error contracts, overlay containment. |

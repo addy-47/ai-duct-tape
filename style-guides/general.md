@@ -7,9 +7,45 @@ description: Coding best practices that must be followed after planning stage - 
 
 ### Modularity
 - No hardcoding. Constants defined at top of file.
+- No hardcoded heuristics, keyword decision trees, or simulated metrics in production. Derived values must come from real data aggregates or an explicit model call.
 - Shared constants go in config — sensitive values in `.env`, non-sensitive in `config.yaml`
-- Modular structure always. One responsibility per module/file
+- Modular structure always. One responsibility per module. Boundaries, not line counts, decide when code splits into files. Keep cohesive code in one file even when it grows large.
 - Never use TypeScript `any` — if types get complex, define them explicitly. `any` is treated the same as a hardcoded secret: flag it, fix it
+
+### Architecture & Package Layout
+- Organize code by feature or domain first, not by layer or type. Co-locate each feature's handler, DTO, and route declarations.
+- Ban catch-all packages named `models`, `services`, `handlers`, `common`, or `helpers`. A package that cannot be named after a single domain is a catch-all.
+- Shared infrastructure lives in leaf packages (for example a `platform` directory: database, storage, LLM clients, rate limiting, serialization). Leaves depend on nothing above them.
+- Imports flow one way: entry point → feature → leaf. A leaf package never imports a feature. A feature never imports another feature's handler, service, or repository. Keep the dependency graph acyclic and verify it with a cycle check after each batch.
+- The entry point is the composition root. It wires dependencies and mounts routes only. Feature packages never wire themselves or register their own routes.
+- Route declarations live in the entry point; handlers and business logic live in their feature files.
+
+### Middleware-First Cross-Cutting Concerns
+- From the first commit, put authentication, RBAC, scope or tenant resolution, request tracing, panic recovery, and CORS in global middleware. Do not add them later inside handlers.
+- Handlers receive pre-validated, canonical context only. A handler never re-reads a header that middleware already resolved, and never repeats an authorization check.
+- Retrieve resolved context through a single accessor (for example `GetScope(c)` or `c.UserContext()`). Never fetch raw jurisdiction or identity headers inside a handler.
+- Fail closed. If middleware did not run, the resolved context is empty and the handler denies the request. Never default to an unrestricted context.
+- Define and document the middleware order in the composition root.
+
+### Naming & Function Contracts
+- File and function names state their behavior exactly. Rename vague names (`api.go`, `helpers.go`, `thing`, `data`) to exact ones (`handler.go`, `repository.go`, `GetProgress`).
+- Every function has a concise doc comment directly above it (inputs, execution flow, invariants, return values). No bare, uncommented functions.
+- Function logic comments: 1–2 lines preferred, 3–4 lines maximum for complex functions.
+- Use one identifier for a service across routes, containers, and code. Service name, container name, and route prefix must match.
+
+### No Shims, No Thin Wrappers, No File-Size Fragmentation
+- When promoting a POC to production, delete legacy fallbacks and backward-compatibility shims. Keep one canonical path. No dual routing, no "is legacy present" checks.
+- Ban pointer-mutation helpers and pass-through wrappers that only forward a call. Pass clean, immutable structs.
+- File size never decides a split. Boundary cleanliness does. Keep cohesive code in one file even when it is long.
+- A new file under 100 lines must carry a written defense: an import cycle, a layer boundary, or a generated-file constraint. "Separation of concerns" alone is not a defense.
+- When a refactor shrinks a file, fold it into its natural sibling in the same change. Do not leave a small wrapper behind.
+
+### POC → Production Promotion Gate
+- No hardcoded heuristics, keyword decision trees, or simulated metrics. Derived values come from real aggregates or an explicit model call.
+- Each missing or invalid input field gets its own client-safe message. Never collapse several failures into one generic string.
+- Never return raw DB errors, stack traces, or provider details. Map provider failures to a generic retry message.
+- Map statuses consistently: validation 400, not found 404, conflict 409, dependency unavailable 503, server failure 500.
+- End every change batch with a named verification gate (format, vet, build, test, lint or dead-code check as the stack requires) and a work-log entry when the consuming project keeps one.
 
 ### Frontend Structure
 - All API and external service calls centralized in `src/services/` — never fragmented across components
@@ -19,23 +55,23 @@ description: Coding best practices that must be followed after planning stage - 
 - Reusable stateful logic extracted to `src/hooks/` when the same logic appears in 2+ components, or when effect/state logic inside a component grows complex enough to obscure what the component renders. Components should read as layout + wiring, not logic
 
 ### Backend Structure
-- Validate all input at the boundary — before it touches business logic. Never trust incoming data
-- Never return raw DB errors or stack traces to the client — sanitize all error responses
+- Cross-cutting concerns live in middleware. See Middleware-First Cross-Cutting Concerns above. Handlers receive pre-validated context and parse only endpoint-specific domain arguments.
+- Validate all untrusted input at the boundary — middleware for auth, scope, and identity; handlers for endpoint-specific domain arguments. Never trust incoming data.
+- Never return raw DB errors or stack traces to the client — sanitize all error responses. See the client error contract under POC → Production Promotion Gate.
 - Every list endpoint must have pagination — never return unbounded queries
 - Any operation spanning multiple tables must use a transaction — not optional
-- One shared DB connection pool per service — never a new connection per request
+- One shared DB connection pool per service — never a new connection per request. Use one canonical database; no dual-pool routing or legacy-presence checks in production.
 - Graceful shutdown — drain in-flight requests before exiting
 - Health check endpoint from day one (`/health` or `/healthz`)
 - Structured logging with levels (info / warn / error) — not scattered print statements
 
 ### API Standardisation
-- Every service has a versioned base path: `/api/v1/<service-name>` (e.g. `/api/v1/orchestrator`)
-- Route definitions live in the main entry file (`main.go`, `main.py`, etc.) — just the definitions, not the logic. Handlers and business logic live in their own files
-- All endpoints across all services return the same response envelope: `{ data, error, meta }`
+- Every service has a versioned base path from the first commit: `/api/v1/<service-name>` (e.g. `/api/v1/orchestrator`). Keep one canonical versioned surface; do not leave backward-compatibility shims or dual paths after promotion.
+- Route definitions live in the main entry file (`main.go`, `main.py`, etc.) — just the definitions, not the logic. Handlers and business logic live in their own feature files (see Architecture & Package Layout).
+- All endpoints across all services return the same response envelope. Success responses use `{ data, meta }`. Failures use a dedicated error envelope (`{ detail, code, ... }`). Do not use `{ data, error, meta }`.
 - **Request Tracing & Correlation IDs:** Standardize `X-Request-ID` (or W3C `traceparent`) across incoming requests and propagate downstream in all multi-service calls and logs.
 - **Idempotency for Mutating Actions:** Non-idempotent mutations (POST/PUT payments, orders, side-effect triggers) should accept an `Idempotency-Key` header and guard against duplicate execution.
 - HTTP status codes must be used consistently across all services — pick a convention and document it. Do not mix `400` and `422` for the same class of error across services
-- Service names, container names, and route prefixes must match — use the same identifier everywhere. This is non-negotiable in multi-service codebases
 
 ### Package Managers & Environments
 - Frontend: always use `pnpm`, never `npm`

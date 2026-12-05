@@ -1,199 +1,227 @@
 ---
 name: create-test
-description: Pre-implementation reasoning protocol for constructing tests that catch real production bugs. Stack- and project-agnostic. Enforces black-box scene contracts, environmental skew, temporal horizon coverage, and wiring parity before a line of test code is written. Trigger on "write a test for", "create test case", "design integration test", or "how should we test this component". Precedes /qa and /mutate.
+description: Pre-implementation reasoning protocol for constructing and auditing tests that catch real production bugs without breaking on valid refactors. Stack- and project-agnostic. Enforces black-box scene contracts, independent test oracles, environmental skew, quiescence proofs, and wiring parity before test code is written. Trigger on "write a test for", "create test case", "design integration test", "how should we test this component", "review this test", or "strengthen test coverage". Precedes /qa and /mutate.
 ---
 
-A good test is a thin wire connecting a real production entry point to a real observable output, under realistic environmental conditions, such that if anything on that wire broke — dropped data, wrong routing, skipped state transition, uncalibrated adaptation, or premature timeout — the test fails. A good test contains no control-flow logic of its own. It wires up production components, invokes the entry point, and reads the output.
+A good test is a thin wire connecting a real **production seam** to a real observable exit under realistic environmental skew, such that if anything on that wire silently broke — dropped data, ignored flag, misrouted message, skipped state transition, or uncalibrated adaptation — the test fails. A good test contains no control-flow logic of its own; it wires up production components, invokes the entry seam, and asserts on the observable exit.
 
 **The governing question:**
-If the production logic or handoff between this test's entry point and its observable output silently broke — dropped data, ignored a flag, mis-routed a message, or failed to adapt to real-world skew — would this test fail?
+If the production logic or handoff between this test's entry seam and its observable exit silently broke, would this test fail — and if production is refactored without changing behavior, would this test stay green?
 
-Hold this question throughout every phase. It is the single standard a test must meet. This skill is stack-agnostic; adapt file layout, test-runner invocation, and language idioms to the codebase at hand.
+Hold this question throughout every phase. This skill is stack-agnostic; adapt build commands and language idioms to the codebase at hand while preserving the architectural gates and conventions below.
 
----
+## Core Vocabulary & Failure-Mode Invariants
+
+Every rule in this protocol guards against a named failure mode:
+
+| Invariant (What to enforce) | Failure mode prevented | Why it matters | 
+| ----- | ----- | ----- | 
+| **Production seam entry** | Leaf bypass | A **production seam** here is the real upstream boundary where behavior enters production and production-owned state begins (not a mock-injection seam). Testing a downstream leaf skips routing, buffering, and state wiring. | 
+| **Independent test oracle** | White-box anchoring | Expected outcomes come from the black-box contract before reading internals, and inputs inject real-world **skew** — never mirroring SUT defaults or hardcoded internal constants. | 
+| **Observable exit assertions** | **Change-detector test** | Asserting only on external outputs/state preserves **resistance to refactoring**; asserting on private state, internal helpers, or call counts turns behavior-preserving refactors red. | 
+| **Upstream-to-exit wiring** | **Tautological (vacuous) test** | A test wired to outputs or disconnected sinks still passes if production logic is deleted or bypassed. | 
+| **Logic-free test bodies** | **Conditional test logic** & **mirror tests** | Branches (`if`/`for`/`match`) or reimplemented SUT logic inside test helpers mean the test verifies its own shadow code instead of production. | 
+| **High-fidelity doubles** | **Testing the mock** | Assemble real production components via the **composition root**; any unavoidable external stub must honor real contracts, error modes, and async ordering rather than silently dropping messages. | 
 
 ## Phase 0 — Classify & Define Black-Box Scene Contract
 
-Before reading the internal implementation of the component under test, classify the test level and define the black-box contract from specifications or user-visible behavior. Reading implementation code first causes white-box anchoring (calibrating test inputs to match hardcoded internal defaults).
+Before reading implementation internals, classify the test level and lock the black-box contract from specifications or user-visible behavior:
 
-State which level this is and the one-sentence reason:
-- **Unit test**: pure algorithmic logic or isolated state machine with no upstream producer and no cross-boundary handoff. Calling the function directly is the correct entry point.
-- **Integration (seam) test**: behavior driven in production by an upstream actor, queue, channel, event router, request, or user action — not by calling a downstream handler directly.
-- **End-to-end (scene) test**: verifies a complete user-visible workflow from initial external trigger through all active states to final idle quiescence.
+* **Unit test**: pure algorithmic logic or isolated state machine with no upstream producer and no cross-boundary handoff. Calling the function directly is the entry seam.
 
-If difficulty reaching the correct integration boundary tempts a switch to a simpler, more callable leaf component: that difficulty is the finding. Do not relocate the test to a leaf.
+* **Integration (seam) test**: behavior driven in production by an upstream actor, queue, channel, event router, request, or user action — not by calling a downstream handler directly.
 
-Write the Black-Box Scene Contract before reading implementation code:
+* **End-to-end (scene) test**: verifies a complete user-visible workflow from external trigger through active states to terminal quiescence.
 
+If difficulty reaching an integration boundary tempts a switch to an easier leaf function: that difficulty is a testability finding. Do not relocate the test to a leaf.
+
+**Level scaling:** Unit tests define *Scene / Behavior*, *Entry Trigger*, *Parameter / Skew Independence*, and *Observable Terminal Exit*, and omit multi-stage trajectory, concurrency, and wiring fields.
+
+Write the Black-Box Scene Contract before reading source code:
+
+```
 Scene / Behavior Under Test:
-[The user-visible or cross-component behavior being verified — not a function name]
+[User-visible or cross-component behavior being verified — not a function name]
 
 Black-Box Entry Trigger:
-[The external stimulus that initiates this scene in production]
+[External stimulus that initiates this scene in production]
 
-Expected State Trajectory:
+Expected State Trajectory: (Integration / E2E)
 [Initial state] -> [Active / intermediate states] -> [Terminal quiescent state]
 
-Environmental & Temporal Realism Requirements:
-Parameter / Skew Independence:
-[What real-world variance, offset, delay, or unaligned input must be injected so the test does not merely mirror the SUT's default constants?]
-
-Temporal Horizon:
-[If the SUT has warm-up windows, debounce periods, decay timers, heartbeats, or timeouts, how long must the test run to cross those horizons?]
-
-Concurrency / Contention:
-[What overlapping event, cancellation, or mid-flight state change must be present if testing asynchronous coordination?]
+Environmental & Temporal Realism:
+- Parameter / Skew Independence: [Real-world variance, offset, delay, or unaligned input forcing adaptation rather than echoing SUT defaults]
+- Temporal Horizon: [Warm-up windows, debounce periods, decay timers, heartbeats, or timeouts the test must cross]
+- Concurrency / Contention: [Overlapping events, cancellations, or mid-flight state changes if asynchronous]
 
 Observable Terminal Exit:
-[What external side effect, emitted event, or persisted state proves the scene completed all the way to quiescence — not stopping halfway at an intermediate stage?]
+[External side effect, emitted event, or persisted state proving completion to quiescence — not an intermediate stage]
 
-**Anti-Calibration Principle:** Never override production default configuration values in a test just to make a test fixture pass, and never calibrate test inputs to match the SUT's hardcoded internal defaults. If a system claims to adapt, debounce, or recover dynamically, the test must inject uncalibrated skew that forces that adaptation to work.
-
----
+```
 
 ## Phase 1 — Production Path & Wiring Parity Trace
 
-Now read the actual source code and trace the real production path before touching a compiler or test runner:
+Read the source code and trace the real production path before writing test code:
 
+```
 SUT (System Under Test):
-[The connected production behavior being verified]
+[Connected production behavior being verified]
 
-Production Wiring Reference:
-[The production bootstrap / supervisor function that wires these components together]
+Composition Root / Wiring Reference: (Integration / E2E)
+[Production bootstrap / supervisor function that wires these components together]
 
 Production Entry Seam:
-[The real boundary where this behavior enters production and where production-owned state begins — never an internal callback or downstream handler invoked directly]
+[Real boundary where behavior enters production and production-owned state begins]
 
-Direction & Bypass Check:
-Is the Production Entry Seam the upstream trigger of this behavior, or is it an internal handler / output consumer?
-
-If production routes this trigger through a central dispatcher, event bus, or actor channel, does the test enter before that dispatcher rather than calling the handler function directly?
-
-Production Path:
+Production Path: (Integration / E2E)
 [upstream trigger: user action / API call / emitted event / stream input]
--> [ingestion producer / dispatcher / router]
--> [production-owned buffer / queue / channel / state]
--> [worker / processor / state machine]
--> [downstream sink / consumer]
--> [observable terminal exit: event emitted, state persisted, side effect]
+  -> [ingestion producer / dispatcher / router]
+  -> [production-owned buffer / queue / channel / state]
+  -> [worker / processor / state machine]
+  -> [downstream sink / consumer]
+  -> [observable terminal exit: event emitted, state persisted, side effect]
 
-Wiring Parity Check:
-Are all downstream channels, callbacks, and feedback loops that production attaches to this path also connected in the test? Attaching a disconnected dummy channel that silently drops downstream messages is a false-green bypass.
+Wiring & Double Fidelity Check: (Integration / E2E)
+[Confirm all downstream channels, callbacks, and feedback loops attached in production are wired here. Name any external-boundary test double and verify it preserves real contracts, errors, and ordering.]
 
-Production functions the test will call:
-setup:   [production constructor, factory, or shared harness builder]
-entry:   [the real upstream entry seam invocation]
-observe: [channel / event / callback / persisted state the test reads at quiescence]
+Production functions called by the test:
+- setup:   [production constructor, factory, or shared harness builder]
+- entry:   [real upstream entry seam invocation]
+- observe: [channel / event / callback / persisted state read at quiescence]
 
-Functions I will write in the test file:
-[List each helper — a helper is valid only if it can be replaced by a direct call to an existing production function with no changes to production code; if it cannot, it belongs in production or shared test infrastructure, not the test file]
+Test helpers:
+[List each helper — valid only if replaceable by a direct call to an existing production function with zero changes to production code; otherwise it belongs in production or shared test infrastructure, never in the test file]
 
-This trace is the contract for Phases 2–4. Nothing written in the test may contradict it.
+```
 
----
+This trace is the specification for Phases 2–4. Nothing written in the test may contradict it.
 
 ## Phase 2 — Pre-Implementation Checkpoint
 
-Two checks, both required before any test code is written.
+Both gates are mandatory before writing test code.
 
 ### 2a — Testability & Wiring Gate
 
-Answer all five. If any answer is No, the test cannot be validly constructed yet:
-1. Can the Production Entry Seam be invoked from the test using its real production trigger (without calling internal downstream handlers directly)?
-2. Can production-owned state and actor topologies be assembled by calling real production constructors and wiring, rather than by manually reconstructing equivalent state in the test?
-3. Can the required channels, queues, callbacks, or persisted state be observed from the test?
-4. Is there a real observable exit that proves the system reached quiescence, not merely an intermediate stage?
-5. Does the test enter before any central dispatcher / router / bus that production uses, so it observes the real routing behavior?
+* **Unit tests** must pass items **3** and **4**.
 
-A blocked entry seam is a testability gap. Record what is blocked, why it is blocked, and what seam or hook would make a valid test constructible. Relocating the test to a more accessible but different entry point is not a resolution; it is a different test for a different thing.
+* **Integration (seam) and E2E (scene) tests** must pass all **5**:
 
-### 2b — False-Green
+1. Can the Production Entry Seam be invoked using its real production trigger (without calling internal downstream handlers directly)?
 
-For the proposed test, identify 2–5 ways it could pass while production is broken. The first row is mandatory for every integration test:
+2. Can production-owned state and actor topologies be assembled via the composition root / real constructors rather than reconstructing state manually?
 
-| If this production defect existed | Would this test fail? |
-|---|---|
-| **[upstream producer completely silent / removed]** | **must fail** |
-| [message / event dropped] | must fail |
-| [wrong destination / mode routed] | must fail |
-| [production buffer / state never populated] | must fail |
-| [add SUT-specific defect] | must fail |
+3. Can the required channels, queues, callbacks, or persisted state be observed at the boundary?
 
-> Mandatory upstream bypass check: if the upstream producer were completely silent or removed, would this test still pass? A yes means the test is wired to the output of the system, not the input. It is a false-green by construction. Redesign before proceeding.
+4. Is there a real observable exit proving the system reached quiescence rather than an intermediate stage?
 
-A maybe or no means the test design does not cover what it claims to cover. Redesign before proceeding.
+5. Does the test enter before any central dispatcher, router, or bus that production uses, exercising real routing?
 
-Persist this table. Do not discard it. The reasoning must survive the session, because a reviewer cannot judge a test whose justification lived only in chat.
+If any required answer is **No**, stop. Record what is blocked, why, and what production seam or hook would make a valid test constructible. Relocating the test to a more accessible leaf is not a resolution; it is a different test for a different behavior.
 
-Two durable artifacts:
+### 2b — False-Green Matrix & Intent Block
 
-1. The intent block above the test function, for seam binaries. This is the trace, compressed and committed.
-2. The full table in the project's findings artifact when the seam has more than one row worth keeping.
+Identify 2–5 specific production defects that would make a weak test pass while production is broken. For Integration and E2E tests, the first row is mandatory to rule out a **tautological test**:
 
----
+| Production defect injected | Catching assertion / Mutant edit | 
+| ----- | ----- | 
+| **\[upstream producer completely silent / removed\]** *(mandatory for seam/scene)* | \[Assertion that fails when entry seam is bypassed\] | 
+| \[message / event dropped on path\] | \[Assertion + concrete one-line mutant edit\] | 
+| \[wrong destination / mode routed\] | \[Assertion + concrete one-line mutant edit\] | 
+| \[production buffer / state never populated\] | \[Assertion + concrete one-line mutant edit\] | 
+| \[SUT-specific boundary / threshold / gate defect\] | \[Assertion + concrete one-line mutant edit\] | 
+
+If any row would still pass — especially with the upstream producer removed — the test is wired to outputs rather than inputs (a **tautological test** by construction). Redesign before proceeding.
+
+**Persist two durable artifacts:**
+
+1. **Intent block** placed immediately above the test function (required for seam/scene tests and regression tests):
+
+   ```
+   // SCENE:   <user-visible or cross-boundary behavior under test>
+   // SEAM:    <production entry seam -> observable terminal exit>
+   // ASSERTS: <exact invariant(s) verified at quiescence>
+   // MUTANT:  <concrete one-line silent behavioral defect in production that turns this test red>
+   
+   ```
+
+   *(Per `/mutate`, `MUTANT` must produce silent wrong behavior — e.g., deleted side-effect call, flipped threshold operator, negated gate, or swapped route — never a panic, type error, or compile failure.)*
+
+2. **Full False-Green table** recorded in the project's findings artifact whenever the seam has more than one row worth keeping.
 
 ## Phase 3 — Implementation
 
-Write the test using the Phase 1 trace as the spec and the Phase 2 checkpoint as the constraint.
+Write the test using Phase 1 as the spec and Phase 2 as the constraint:
 
-- Call real production constructors and factory functions to assemble components.
-- Invoke the real production entry seam with real input — not a leaf method chosen for accessibility.
-- Feed data the way production feeds it: in the operating mode being tested, at the correct granularity.
-- Each distinct operating mode is its own subtest in the seam's binary. A mode difference does not justify a new file; a different production boundary does.
-- Assert on the real observable exit: emitted events, persisted state, channel output, side effects.
-- When the test fails because production dropped data, misrouted a message, or skipped a state transition: that failure is a finding. Record it in the project's findings artifact. Do not patch production. The test is working correctly.
+* Assemble components via the composition root / real production constructors.
 
-**Negative assertions are mandatory for suppression, gate, and guard paths.** For any SUT that includes a suppression gate, at least one test must assert that the gated output is absent when the gate is active.
+* Invoke the Production Entry Seam with real input at production granularity and operating mode.
 
-Absence is provable only after quiescence is proven. Use, in order: a capture sink attached before the boundary; a closed producer drained to disconnected; a barrier or acknowledgement proving the producer finished; a storage count of zero after commit. A `sleep` followed by `try_recv`, or "no event within N ms", is banned because it conflates "didn't happen yet" with "will never happen".
+* Keep test bodies linear and declarative: zero `if`, `for`, `while`, or `match` control-flow logic inside tests.
 
-**Shared test infrastructure rules:**
-- Helpers shared across test files belong in a shared test-support location used by the project.
-- A valid helper function is one that can be replaced by a direct production call with no production code changes. If it cannot be, it belongs in production or shared infrastructure, not the test.
-- Tests requiring external credentials or live services must be explicitly marked skip/ignore per the project's framework conventions, with a comment on how to run them manually.
+* Assert only on observable terminal exits (emitted events, persisted state, channel output, external side effects) — never internal state or intermediate call counts.
 
-**One binary per seam, 10–20 subtests.** Put all behaviors for one production seam in one file. A subtest covers one scenario and one invariant. Do not create a new file per behavior, and do not merge two seams because their tests look alike.
+* **Do not patch production on test failure:** if the new test fails because production dropped data, misrouted a message, or skipped a transition, the test succeeded. Record the defect in the project's findings artifact and stop.
 
-**Naming.** `snake_case`, no `test_` prefix, pattern `<subject>_<scenario>_<outcome>`. One behavior per function. Banned: `_matrix`, `_validation`, `_works`, `_basic`, `_sanity`. A subtest is named for what it asserts, not what it touches.
+### Negative Assertions & Quiescence Proofs
 
-**Fold or prune — the revamp step.** Do not only add. For every new or strengthened test, decide the fate of the old one:
+**Negative assertions are mandatory for suppression, gate, and guard paths.** Any SUT with a suppression or filtering gate requires at least one test proving the gated output is absent when the gate is active.
 
-| Old test | Action |
-| :--- | :--- |
-| Asserts a subset of the new one | Fold into the new subtest; delete the old function |
-| Asserts the same thing through a weaker seam | Prune |
-| Name overstates the body | Rename, or fix the body |
-| Passes if production is deleted | Delete, and record the finding |
-| Covers a behavior nothing else covers | Keep; add the intent block |
+Absence is provable only after **quiescence** is proven. Use, in order of preference:
 
-A test does not survive because it already passes. Passing is not coverage.
+1. A capture sink attached before the boundary;
 
----
+2. A closed producer drained to disconnection;
+
+3. A barrier or explicit acknowledgement proving the producer finished;
+
+4. A storage count of zero after transaction/commit.
+
+A `sleep` followed by a non-blocking poll/receive (e.g., `try_recv`) or "no event within $N\text{ ms}$" is banned — it conflates "has not happened yet" with "will never happen."
+
+### Conventions & Layout
+
+* **Shared infrastructure:** Helpers shared across test files live in the project's shared test-support module and must still satisfy the Phase 1 zero-mirror-test rule.
+
+* **External dependencies:** Tests requiring live services or external credentials must carry the framework's explicit skip/ignore marker with a comment explaining how to run them manually.
+
+* **Seam grouping:** One test binary/file per production seam, 10–20 subtests. Each subtest covers one scenario/operating mode and one invariant. Separate files belong to separate production boundaries, not different modes.
+
+* **Naming:** `snake_case`, no `test_` prefix, pattern `<subject>_<scenario>_<outcome>` named for what it asserts rather than what it touches. Banned suffixes: `_matrix`, `_validation`, `_works`, `_basic`, `_sanity`.
+
+* **Fold or prune (revamp step):** For every new or strengthened test, resolve overlapping legacy tests:
+
+| Existing test | Action | 
+| ----- | ----- | 
+| Asserts a subset of the new test | Fold into the new subtest; delete the old function | 
+| Asserts the same behavior through a weaker seam | Prune | 
+| Name overstates what the body actually asserts | Rename, or strengthen the body | 
+| Passes if production logic is deleted (tautological) | Delete, and record the finding | 
+| Covers a distinct behavior nothing else covers | Keep; add the intent block | 
 
 ## Phase 4 — Circuit Breaker
 
-Before submitting, verify the test against the Phase 1 contract.
+Verify every item before running or submitting the test:
 
-A test passes this circuit breaker when:
-- Its entry point matches the Production Entry Seam in the trace (not a downstream leaf).
-- The Direction Check passes: the entry point is the upstream trigger, not the output receiver.
-- Every node in the Production Path is exercised, not bypassed.
-- Every function written in the test file passes the Phase 1 validity check.
-- The test level matches what was requested.
-- All suppression / gate paths have at least one negative-assertion test.
-- The intent block is present, and every `ASSERTS` claim maps to an assertion in the body.
-- `MUTANT` is present for suppression, edge-case, and regression classes, and is a concrete one-line edit.
+* \[ \] **Entry seam & path:** Test enters at the Phase 1 Production Entry Seam (not a downstream leaf) and traverses every node in the Production Path.
 
-Then answer the governing question one final time, concretely:
-If [specific handoff X] in the production path silently broke, this test would fail because [specific assertion Y] would not receive [expected value Z].
+* \[ \] **Independent oracle:** Test inputs inject skew and never mirror hardcoded SUT defaults.
 
-If you cannot complete that sentence with a real assertion, the test does not yet meet the governing question. Return to Phase 1.
+* \[ \] **Resistance to refactoring:** Assertions check observable terminal exits only (no coupling to private state or internal structure).
 
----
+* \[ \] **No shadow logic:** Zero conditional control flow in the test body, zero mirror-test helpers, and high-fidelity doubles only.
+
+* \[ \] **Negative coverage:** Every suppression/gate path has a quiescence-backed negative-assertion test.
+
+* \[ \] **Intent block & mutant spec:** Intent block is present; every `ASSERTS` claim maps 1:1 to an assertion in the body; `MUTANT` is a concrete one-line silent behavioral defect.
+
+Complete this sentence concretely before finishing:
+
+> If **\[specific handoff X\]** in the production path silently broke, this test would fail because **\[specific assertion Y\]** would not receive **\[expected value Z\]**.
+
+If you cannot fill in all three slots with real code and assertions, return to Phase 1.
 
 ## Handoff
 
-When Phase 4 passes, run the test. If it fails because a production boundary is broken or disconnected, that is a successful outcome — the test found a real bug. Do not patch production to make it pass. Record the defect in the project's findings artifact with the test name, the observed symptom, the evidence, and the suspected `file:line`, then continue with the next seam.
+1. **Execute under `/qa`:** Run the test. If it fails because a production boundary is broken or disconnected, do not patch production — record the defect in the project's findings artifact (test name, observed symptom, evidence, suspected `file:line`) and move to the next seam.
 
-Once the seam is green, its `MUTANT` line becomes the input to `/mutate`. Mutation runs are batched per campaign, not per test: finish the seams, then run the mutation step once over the changed files and record the result.
-
+2. **Validate under `/mutate`:** Once seams are green under `/qa`, feed the **Phase 2b False-Green tables** and each test's **`MUTANT` line** into `/mutate` as a campaign batch across the modified seams, and record the resulting mutation scores.

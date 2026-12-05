@@ -23,7 +23,7 @@ This is the durable coding standard for Go in this project's ecosystem. **Agents
 ## 3. Module Organization
 
 - **`cmd/` for binaries, `internal/` for non-importable code, `pkg/` only for code intentionally shared across the module.**
-- **Domain over type:** group packages by domain, not by construct (`models`/`utils`). One responsibility per package. If a package cannot be described in one sentence, split it.
+- **Domain over type:** group packages by domain, not by construct (`models`/`utils`). One responsibility per package. Package boundaries, not line counts, decide when to split — see `general.md` → Architecture & Package Layout.
 - **Small interfaces are a feature.** Define interfaces at the consumer, accept them, return concrete types.
 - **No global mutable state** — inject dependencies (structs, constructors) explicitly.
 
@@ -37,13 +37,7 @@ This is the durable coding standard for Go in this project's ecosystem. **Agents
 
 ## 5. API & Services
 
-- **Validate all input at the boundary** before it touches business logic. Never trust incoming data.
-- **Never return raw DB errors or stack traces to the client** — sanitize all error responses.
-- **Every list endpoint has pagination.** Never return unbounded queries.
-- **Multi-table operations use a transaction.** Not optional.
-- **One shared DB connection pool per service.** Never a connection per request.
-- **Graceful shutdown:** drain in-flight requests before exiting.
-- **Health check endpoint from day one** (`/health` or `/healthz`).
+All API and service rules live in `general.md`: Middleware-First Cross-Cutting Concerns, Backend Structure, API Standardisation, and POC → Production Promotion Gate. Read those sections before writing a Go service. Do not duplicate their bullets here.
 
 ## 6. Linting & Verification
 
