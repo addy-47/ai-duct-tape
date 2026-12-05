@@ -50,7 +50,7 @@ When an integration test fails because production logic dropped data or misroute
 - **`mutate`** — after getting tests green: seed deliberate, minimal defects from the False-Green table into production code to empirically prove the test catches them.
 - **`grill-me`** — when test scope, SUT boundary, or expected behaviors are ambiguous: clarify before assuming.
 - **`rca`** — when behavior diverges from expected or a previously passing test stops passing: trace the actual cause before writing more tests around the symptom.
-- **`agy-subagent`** — when the testing surface is large enough that direct execution doesn't scale (running many isolated harnesses, batch eval passes), delegate to persistent background subagents rather than serializing everything through yourself. ⚠️ Host-specific — see `skills/agy-subagent/SKILL.md`; other hosts use their own subagent support.
+- **`delegate`** — when the testing surface is large enough that direct execution doesn't scale (running many isolated harnesses, batch eval passes), delegate to a separate CLI harness or native subagent instead of serializing everything through yourself. Capture the session ID so follow-ups can resume.
 
 ## What This Role Does Not Own
 

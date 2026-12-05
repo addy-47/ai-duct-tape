@@ -110,7 +110,7 @@ style-guides/python.md           → .agents/rules/
 | **Claude Code**        | `.claude/`                           | `.claude/skills/`                                     |
 | **Cursor / Windsurf**  | `.cursor/rules/` or `.windsurfrules` | Workflows directory                                   |
 
-_(⚠️ Note: `skills/agy-subagent/` and `/schedule` in `roles/ml-research-engineer.md` are Antigravity-specific features.)_
+_(⚠️ Note: `/schedule` in `roles/ml-research-engineer.md` is an Antigravity-specific feature.)_
 
 ---
 

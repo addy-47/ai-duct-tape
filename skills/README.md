@@ -1,6 +1,6 @@
 # Skills Library
 
-A collection of **29 structured agent workflows** designed for autonomous pair programming and AI agent orchestration.
+A collection of **27 structured agent workflows** designed for autonomous pair programming and AI agent orchestration.
 
 A skill in this repo is an executable standard operating procedure (SOP) that guides an AI agent through a specific engineering discipline — complete with discovery steps, human-in-the-loop checkpoints, and strict verification gates.
 
@@ -25,7 +25,7 @@ A skill in this repo is an executable standard operating procedure (SOP) that gu
 | Run autonomous subagent loops and milestone checkpoints                        | `/orchestrate`        |
 | Empirically prove a test catches regressions via deliberate fault injection    | `/mutate`             |
 | Apply a simple mechanical rule or style check across a large surface           | `/create-sprints`     |
-| Apply an emergency surgical patch to a broken production system                | `/hotfix`             |
+| Delegate a task to another CLI coding harness as an isolated process          | `/delegate`           |
 | Steer the agent while it writes or fixes code after a plan exists              | `/implement`          |
 | Break a plan or conversation into tickets with blocking edges                  | `/create-tickets`     |
 | Reconstruct a runtime flow into a plain-English, citation-grounded walkthrough | `/trace`              |
@@ -36,7 +36,6 @@ A skill in this repo is an executable standard operating procedure (SOP) that gu
 | Write or improve skills and other documents agents consume                     | `/writing-for-agents` |
 | Summarize context and produce a structured handover for the next thread        | `/handoff`            |
 | Run a retrospective on a coding session to improve future runs                 | `/retro`              |
-| Spin up isolated, persona-based subagents in Antigravity                       | `/agy-subagent` ⚠️    |
 
 ---
 
@@ -68,8 +67,8 @@ A skill in this repo is an executable standard operating procedure (SOP) that gu
 ### 4. 🛠️ Execution & Refactoring
 
 - [skills/create-sprints/SKILL.md](create-sprints/SKILL.md) — Sprint batching and persistent checklists for mechanical breadth tasks across many files.
-- [skills/hotfix/SKILL.md](hotfix/SKILL.md) — Abbreviated, surgical emergency fix for broken systems with mandatory rollback steps.
 - [skills/implement/SKILL.md](implement/SKILL.md) — Implementation steering: task sizing, evidence-first execution, and verified steps while writing or fixing code.
+- [skills/delegate/SKILL.md](delegate/SKILL.md) — Delegate tasks to another CLI coding harness (agy, opencode, claude, etc.) with verified flags and resumable sessions.
 
 ### 5. 🧠 Machine Learning & Evaluation
 
@@ -83,7 +82,6 @@ A skill in this repo is an executable standard operating procedure (SOP) that gu
 - [skills/report/SKILL.md](report/SKILL.md) — Generates formal written report artifacts with evidence and data flow analysis.
 - [skills/writing-for-agents/SKILL.md](writing-for-agents/SKILL.md) — Guidance for writing skills, agent instructions, and other documents agents consume.
 - [skills/handoff/SKILL.md](handoff/SKILL.md) — End-of-thread context consolidation and structured prompt for resuming in a fresh session.
-- [skills/agy-subagent/SKILL.md](agy-subagent/SKILL.md) ⚠️ — Antigravity CLI orchestration for launching dedicated subagents in separate sessions.
 - [skills/create-tickets/SKILL.md](create-tickets/SKILL.md) — Break a plan, spec, or conversation into tracer-bullet tickets with blocking edges, published to a tracker.
 - [skills/retro/SKILL.md](retro/SKILL.md) — Retrospective on a coding session: environment improvements for future runs.
 

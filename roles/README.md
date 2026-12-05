@@ -34,4 +34,4 @@ Each role in this directory follows a consistent behavioral structure:
 
 Copy the relevant role files into your project's agent rules directory (e.g. `.agents/rules/` or `.opencode/`).
 
-You can activate a role manually in your prompt or configure an orchestration skill (like `/agy-subagent`) to initialize a subagent with a dedicated role persona.
+You can activate a role manually in your prompt or configure an orchestration skill (like `/delegate`) to initialize a subagent with a dedicated role persona.

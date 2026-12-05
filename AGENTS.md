@@ -50,7 +50,7 @@ done
 | Tracing runtime control flow           | skills: `trace`                                                                                                                                   |
 | ML model/data work                     | `roles/ml-research-engineer.md` + skills: `create-dataset`, `create-eval`                                                                         |
 | Code changes & mechanical breadth      | skills: `implement`, `create-sprints` (sprint batching)                                                                                           |
-| Emergency fix                          | skills: `hotfix`                                                                                                                                  |
+| Emergency fix                          | (no `hotfix` skill in this repo; handle as a small scoped `implement` task with rollback notes)                                                    |
 | Stress-testing a plan/idea             | skills: `grill-me`                                                                                                                                |
 | Ending a thread / new thread           | skills: `handoff`                                                                                                                                 |
 | Frontend polish pass                   | role `frontend-engineer.md` + `impeccable` (see THIRD_PARTY.md)                                                                                   |
@@ -70,4 +70,4 @@ This repo is not meant to be depended on in place. **Copy relevant files per pro
 
 ## Host-Specific Content
 
-Anything marked ⚠️ in this repo (currently: `agy-subagent`, `/schedule`) is Antigravity-specific and should be filtered out when copying to other hosts.
+Anything marked ⚠️ in this repo (currently: `/schedule`) is Antigravity-specific and should be filtered out when copying to other hosts.
