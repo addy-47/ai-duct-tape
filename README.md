@@ -1,125 +1,97 @@
-# 🛠️ AI Duct Tape
+# AI Duct Tape
 
-> **The Source of Truth Library for Autonomous AI Agent Contexts**  
-> A curated, modular library of battle-tested rules, personas, engineering skills, and code style guides designed for AI coding assistants.
+Source-of-truth library for AI coding agent context: rules, roles, skills, templates, and recipes.
 
-Nothing in this repository is hardcoded to a single project or company product. Instead, **AI Duct Tape** is the foundational blueprint you copy into your project's agent directory (`.agents/`, `.opencode/`, `.claude/`, etc.) to turn standard LLMs into rigorous, disciplined, and proactive software engineers.
+This repo is not a product and not a dependency. Copy or install its pieces into a target project.
 
----
+**Repo:** https://github.com/addy-47/ai-duct-tape
 
-## 🏛️ The Four Pillars
+## Quickstart (recommended)
 
+1. Install the setup skill:
+
+```bash
+npx skills add addy-47/ai-duct-tape --skill setup-ai-duct-tape
 ```
+
+2. Run the skill in your target repo:
+
+```text
+/setup-ai-duct-tape
+```
+
+The setup skill interviews you, installs the selected bundle, and calibrates project files (`PRODUCT.md`, `AGENTS.md`) for the target repo.
+
+## v2 Layout
+
+```text
 ai-duct-tape/
-├── rules/         📜 Global invariants & operational constraints (Rule Zero, Blocker Escalation)
-├── roles/         🎭 7 specialized agent personas with invariant boundaries and ownership rules
-├── skills/        ⚡ 25 structured workflows (/shape-first, /architect, /create-test, /trace, etc.)
-└── style-guides/  📐 Stack-specific & cross-cutting engineering standards (General, Testing, Design, TS, Rust, Go, Python)
+├── AGENTS.md                 # Maintainer router for editing this repo
+├── README.md                 # This file
+├── rules/                    # Stable contracts/invariants loaded by agents
+├── roles/                    # Persona boundaries and ownership
+├── skills/                   # Workflows grouped by category
+│   ├── discovery/            # shape-first, grill-me, validate, architect
+│   ├── planning/             # create-spec, create-plan, modify-plan, create-loop, create-tickets, create-sprints
+│   ├── execution/            # implement, orchestrate, delegate
+│   ├── verification/         # create-test, qa, mutate, review, feedback-review, rca, trace, rustress
+│   ├── ml/                   # create-dataset, create-eval
+│   └── meta/                 # handoff, retro, report, writing-for-agents, setup-ai-duct-tape
+├── templates/                # Calibratable starters (GLOBAL_RULES.md, AGENTS.md, PRODUCT.md)
+└── recipes/                  # Task-specific cloud/infra recipes
 ```
 
-| Pillar              | Overview                                                                                                                                                                     | Read More                                        |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| **📜 Rules**        | Universal constraints that govern every thread and model decision. Establishes Rule Zero (_Ask, Don't Assume_), the 2-Attempt blocker rule, and anti-hallucination policies. | [rules/README.md](rules/README.md)               |
-| **🎭 Roles**        | Deep personas (Backend, Frontend, Architect, ML Research, QA, Test) equipped with domain mindsets, boundary-leak alerts, and explicit anti-goals.                            | [roles/README.md](roles/README.md)               |
-| **⚡ Skills**       | 25 executable workflows triggered as slash commands (`/name`) that guide agents step-by-step through discovery, architecture, planning, and review.                          | [skills/README.md](skills/README.md)             |
-| **📐 Style Guides** | Strict coding, API, testing, and design standards ensuring consistent, high-performance, and accessible code across languages and frameworks.                                | [style-guides/README.md](style-guides/README.md) |
+## Skill Categories
 
----
+| Category | Purpose | Skills |
+| --- | --- | --- |
+| `discovery/` | Clarify problem and pressure-test direction | `shape-first`, `grill-me`, `validate`, `architect` |
+| `planning/` | Turn decisions into specs/plans/tickets | `create-spec`, `create-plan`, `modify-plan`, `create-loop`, `create-tickets`, `create-sprints` |
+| `execution/` | Implement and delegate work | `implement`, `orchestrate`, `delegate` |
+| `verification/` | Test, review, debug, and prove behavior | `create-test`, `qa`, `mutate`, `review`, `feedback-review`, `rca`, `trace`, `rustress` |
+| `ml/` | Dataset and eval workflows | `create-dataset`, `create-eval` |
+| `meta/` | Session/docs/setup workflows | `handoff`, `retro`, `report`, `writing-for-agents`, `setup-ai-duct-tape` |
 
-## 🔄 The Autonomous Engineering Lifecycle
+## Host Placement Matrix
 
-AI Duct Tape aligns agent workflows along the entire software development lifecycle:
+| Host | Rules / Roles | Skills | Global rules / instructions |
+| --- | --- | --- | --- |
+| **Antigravity / `.agents`** | `.agents/rules/` | `.agents/skills/<skill>/` | `~/.gemini/GEMINI.md` (optional) |
+| **Claude Code** | `.claude/rules/` or project rules location | `.claude/skills/<skill>/` | `~/.claude/CLAUDE.md` (optional) |
+| **OpenCode** | project rules / `.agents/rules/` | `.opencode/skills/<skill>/` or `~/.config/opencode/skills/<skill>/` | `~/.config/opencode/` (optional) |
+| **Cursor / Windsurf** | `.cursor/rules/` or `.windsurfrules` | host workflows/skills location | host global config (optional) |
 
-```mermaid
-flowchart LR
-    A[💡 Idea / Request] --> B[🎯 /shape-first]
-    B --> C[📐 /architect & /create-spec]
-    C --> D[📋 /create-plan]
-    D --> E[🛠️ /implement]
-    E --> F[🧪 /create-test & /qa & /mutate]
-    F --> G[🔬 /review]
-    G --> H[🤝 /handoff]
-```
+Use the host's native skill location. Keep skill leaf names unchanged.
 
-1. **Discovery & Alignment:** Pressure-test assumptions early (`/shape-first`, `/grill-me`).
-2. **Architecture & Specification:** Formulate behavioral specs (`/create-spec`) and architecture docs (`/architect`).
-3. **Phased Planning:** Draft detailed step-by-step execution plans (`/create-plan`, `/create-loop`).
-4. **Execution & Implementation:** Implement changes (`/implement`, `/hotfix`, `/create-sprints`).
-5. **Rigorous Verification:** Construct structural tests (`/create-test`), execute them with an audit trail (`/qa`), and empirically validate with mutation testing (`/mutate`) along with adversarial senior code reviews (`/review`, `/feedback-review`).
-6. **Session Handoff:** Package state cleanly for the next thread (`/handoff`).
+## Upgrade Model (SemVer)
 
----
-
-## 📋 Copy Recipes (Quickstart)
-
-Copy relevant files directly into your project's agent configuration folder. Do not submodule this repository.
-
-### 🌐 Full-Stack Project (React/TypeScript + Backend)
+- Treat tagged releases as SemVer.
+- **Patch:** wording/clarity fixes, no workflow contract change.
+- **Minor:** new skills/rules/templates or backward-compatible additions.
+- **Major:** renamed/removed skills, path changes, or contract changes requiring migration.
+- For installed projects, re-run:
 
 ```bash
-rules/global-rules.md            → .agents/rules/global-rules.md
-roles/*.md                       → .agents/rules/
-skills/*/SKILL.md                → .agents/skills/<skill-name>/SKILL.md
-style-guides/general.md          → .agents/rules/
-style-guides/testing.md          → .agents/rules/
-style-guides/design.md           → .agents/rules/
-style-guides/typescript-react.md → .agents/rules/
-style-guides/<backend-lang>.md   → .agents/rules/
+npx skills add addy-47/ai-duct-tape --skill setup-ai-duct-tape
 ```
 
-### ⚙️ Backend-Only Microservice (Rust / Go / Python)
+Then run `/setup-ai-duct-tape` in upgrade mode (manifest-aware). It should update library files and propose diffs for calibrated project files; it must not overwrite calibrated `AGENTS.md`, `PRODUCT.md`, or `stack-conventions.md` silently.
 
-```bash
-rules/global-rules.md            → .agents/rules/global-rules.md
-roles/backend-engineer.md        → .agents/rules/
-roles/system-architect.md        → .agents/rules/
-roles/qa-engineer.md             → .agents/rules/
-roles/test-engineer.md           → .agents/rules/
-skills/*/SKILL.md                → .agents/skills/<skill-name>/SKILL.md
-style-guides/general.md          → .agents/rules/
-style-guides/testing.md          → .agents/rules/
-style-guides/<language>.md       → .agents/rules/
-```
+## Manual Copy (fallback)
 
-### 🧠 Machine Learning & Data Evaluation
+If you do not use `npx skills`, copy only what the target project needs:
 
-```bash
-rules/global-rules.md            → .agents/rules/global-rules.md
-roles/ml-research-engineer.md    → .agents/rules/
-roles/qa-engineer.md             → .agents/rules/
-roles/test-engineer.md           → .agents/rules/
-skills/ml/create-dataset/SKILL.md   → .agents/skills/create-dataset/SKILL.md
-skills/ml/create-eval/SKILL.md      → .agents/skills/create-eval/SKILL.md
-skills/verification/create-test/SKILL.md      → .agents/skills/create-test/SKILL.md
-skills/verification/qa/SKILL.md               → .agents/skills/qa/SKILL.md
-skills/verification/mutate/SKILL.md           → .agents/skills/mutate/SKILL.md
-style-guides/general.md          → .agents/rules/
-style-guides/testing.md          → .agents/rules/
-style-guides/python.md           → .agents/rules/
-```
+- `rules/*.md` -> target rules dir
+- `roles/*.md` -> target rules/roles dir
+- `skills/<category>/<name>/` -> target skills dir as `<name>/`
+- `templates/GLOBAL_RULES.md`, `templates/AGENTS.md`, `templates/PRODUCT.md` -> calibrate, then place
 
----
+## Navigation
 
-## 🖥️ Agent Host Compatibility
-
-| Host                   | Roles Placement                      | Skills Placement                                      |
-| ---------------------- | ------------------------------------ | ----------------------------------------------------- |
-| **Antigravity**        | `.agents/rules/`                     | `.agents/skills/` _(⚠️ filter host-specific content)_ |
-| **OpenCode (Project)** | `.opencode/` or `.agents/rules/`     | `.opencode/skills/`                                   |
-| **OpenCode (Global)**  | `~/.config/opencode/`                | `~/.config/opencode/skills/`                          |
-| **Claude Code**        | `.claude/`                           | `.claude/skills/`                                     |
-| **Cursor / Windsurf**  | `.cursor/rules/` or `.windsurfrules` | Workflows directory                                   |
-
-_(⚠️ Note: `/schedule` in `roles/ml-research-engineer.md` is an Antigravity-specific feature.)_
-
----
-
-## 🧭 Navigation for Agents
-
-If you are an AI assistant browsing this repository, read **[AGENTS.md](AGENTS.md)** first for a direct lookup map linking task types to required reading files.
-
----
-
-## 🤝 Attribution
-
-Third-party skills, upstream origins, and vendored references (e.g. `grill-me`, `impeccable`) are documented in [THIRD_PARTY.md](THIRD_PARTY.md).
+- Maintainers editing this repo: [AGENTS.md](AGENTS.md)
+- Skill index: [skills/README.md](skills/README.md)
+- Rules index: [rules/README.md](rules/README.md)
+- Roles index: [roles/README.md](roles/README.md)
+- Templates: [templates/README.md](templates/README.md)
+- Recipes: [recipes/README.md](recipes/README.md)
+- Third-party attribution: [THIRD_PARTY.md](THIRD_PARTY.md)

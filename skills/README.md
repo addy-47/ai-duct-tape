@@ -1,6 +1,6 @@
 # Skills Library
 
-A collection of **27 structured agent workflows** designed for autonomous pair programming and AI agent orchestration.
+A collection of **28 structured agent workflows** designed for autonomous pair programming and AI agent orchestration.
 
 A skill in this repo is an executable standard operating procedure (SOP) that guides an AI agent through a specific engineering discipline — complete with discovery steps, human-in-the-loop checkpoints, and strict verification gates.
 
@@ -34,6 +34,7 @@ A skill in this repo is an executable standard operating procedure (SOP) that gu
 | Design a rigorous evaluation framework for probabilistic/scored AI systems     | `/create-eval`        |
 | Write a comprehensive evidence-based report or state analysis artifact         | `/report`             |
 | Write or improve skills and other documents agents consume                     | `/writing-for-agents` |
+| Install/calibrate ai-duct-tape into a target repo or harness                   | `/setup-ai-duct-tape` |
 | Summarize context and produce a structured handover for the next thread        | `/handoff`            |
 | Run a retrospective on a coding session to improve future runs                 | `/retro`              |
 
@@ -85,6 +86,7 @@ A skill in this repo is an executable standard operating procedure (SOP) that gu
 - [skills/meta/retro/SKILL.md](meta/retro/SKILL.md) — Retrospective on a coding session: environment improvements for future runs.
 - [skills/meta/report/SKILL.md](meta/report/SKILL.md) — Generates formal written report artifacts with evidence and data flow analysis.
 - [skills/meta/writing-for-agents/SKILL.md](meta/writing-for-agents/SKILL.md) — Guidance for writing skills, agent instructions, and other documents agents consume.
+- [skills/meta/setup-ai-duct-tape/SKILL.md](meta/setup-ai-duct-tape/SKILL.md) — Install/calibrate ai-duct-tape into a target repo or user harness.
 
 ---
 

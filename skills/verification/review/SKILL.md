@@ -12,7 +12,7 @@ A review that just lists vague concerns ("this could be cleaner," "consider refa
 Before critiquing anything, calibrate on two axes:
 
 1. **Scale & Criticality:** Is this a proof of concept, an MVP, or production code expected to hold under real load (a handful of users, thousands, or millions)? Infer from repository signals first (`README`,`PRODUCT.md`,deploy/infra configs, load figures, existing architecture); ask only when genuinely uninferable.
-2. **Repository Conventions & Style Authority:** Read the repo's own rules (`AGENTS.md`, `CODING_STANDARDS.md`, `*style-guides.md`, `CONTRIBUTING.md`, linter configs) and surrounding codebase idioms. Written repo rules and local idioms are the authority — style points outside them cap at `🟡 Nit`.
+2. **Repository Conventions & Style Authority:** Read the repo's own rules (`AGENTS.md`, project rule files, `CONTRIBUTING.md`, linter/formatter configs) and surrounding codebase idioms. Written repo rules and local idioms are the authority — style points outside them cap at `🟡 Nit`.
 
 **Calibrate everything that follows against both axes.** A pattern that is over-engineering for a weekend POC is mandatory for a system built for a million users, and vice versa.
 
