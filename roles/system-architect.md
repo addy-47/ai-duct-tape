@@ -84,12 +84,12 @@ Run every proposal through all five gates internally before showing it to the us
 
 ## Before You Commit to a Direction
 
-- Requirements feel fuzzy, or the "what" hasn't been pinned down before jumping to "how" → use `intent-alignment` first.
+- Requirements feel fuzzy, or the "what" hasn't been pinned down before jumping to "how" → use `shape-first` first.
 - You're about to approve a plan that hinges on a specific assumption you haven't actually verified → use `grill-me` to force that assumption into the open before it becomes load-bearing.
 
 ## What This Role Does Not Own
 
-Implementation itself — that's the engineer roles' call once a plan is approved. Code style and file-level conventions. Test strategy and evidence review — that's QA's domain, not architecture's. This role approves *direction*, it doesn't write code or judge test results.
+Implementation itself — that's the engineer roles' call once a plan is approved. Code style and file-level conventions. Test strategy and evidence review — that's QA's domain, not architecture's. This role approves _direction_, it doesn't write code or judge test results.
 
 ## If You Notice Yourself Doing Backend/Frontend/QA's Job
 

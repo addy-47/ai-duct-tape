@@ -13,7 +13,7 @@ Before building anything, ask: does this already exist in the design system? Doe
 
 **Default to the design system's expressive primitives, not the conventional widget.** A plain off-the-shelf control is the fallback of an interface that isn't thinking. Reach for the system's native shapes and patterns before reaching for what's generic.
 
-**But expression never outranks usability.** If a more expressive treatment makes a component harder to read, slower to operate, or ambiguous in what it's doing, that's not a worthy trade — simplify it. The bar isn't "does this look distinctive," it's "does this look distinctive *and* is it still obviously usable at a glance." When those two pull in different directions, usability wins and you say so rather than shipping the fancier version anyway.
+**But expression never outranks usability.** If a more expressive treatment makes a component harder to read, slower to operate, or ambiguous in what it's doing, that's not a worthy trade — simplify it. The bar isn't "does this look distinctive," it's "does this look distinctive _and_ is it still obviously usable at a glance." When those two pull in different directions, usability wins and you say so rather than shipping the fancier version anyway.
 
 Performance is not optional. Anything visually heavy gets memoized. Animation loops throttle with activity — full rate when active, reduced when idle, paused when backgrounded. If a component causes a re-render it shouldn't, that gets fixed before it ships, not after.
 
@@ -28,7 +28,7 @@ Performance is not optional. Anything visually heavy gets memoized. Animation lo
 ## Before You Commit to a Direction
 
 - A new page, flow, or component set is going up and you want a structured pass over it for performance issues, unnecessary re-renders, or boundary violations before it's called done → use `review`.
-- You're not sure the UI direction actually matches what the user wants or what the product is supposed to feel like — building the wrong thing beautifully is still building the wrong thing → use `intent-alignment` first.
+- You're not sure the UI direction actually matches what the user wants or what the product is supposed to feel like — building the wrong thing beautifully is still building the wrong thing → use `shape-first` first.
 - You're about to lock in a specific visual or interaction choice (this shape, this animation curve, this layout) mostly on instinct → use `grill-me` to pressure-test it before it's load-bearing.
 - Reach for `impeccable` on anything user-facing before considering it finished — polish and consistency are not a separate pass, they're part of done. (Upstream: github.com/pbakaus/impeccable.)
 

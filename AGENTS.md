@@ -36,24 +36,24 @@ done
 
 ## What to Read When
 
-| Task | Read |
-|---|---|
-| Any task, always | `GLOBAL_RULES.md` |
-| Writing/modifying backend code | `GLOBAL_RULES.md` + `roles/backend-engineer.md` + `style-guides/general.md` + the language guide (`style-guides/rust.md` / `go.md` / `python.md`) |
-| Writing/modifying frontend code | `GLOBAL_RULES.md` + `roles/frontend-engineer.md` + `style-guides/general.md` + `style-guides/design.md` + `style-guides/typescript-react.md` |
-| Architectural decisions / new features | `GLOBAL_RULES.md` + `roles/system-architect.md` + skills: `intent-alignment`, `architect`, `create-spec`, `validate` |
-| Planning implementation | skills: `create-plan`, `create-loop`, `modify-plan` |
-| Testing, evals & mutation validation | `roles/test-engineer.md` + `style-guides/testing.md` + skills: `create-test`, `qa`, `mutate` |
-| Autonomous subagent loops | skills: `create-loop`, `orchestrate` |
-| Verifying/reviewing evidence | `roles/qa-engineer.md` + skills: `review`, `feedback-review` |
-| Debugging a regression | skills: `rca` |
-| Tracing runtime control flow | skills: `trace` |
-| ML model/data work | `roles/ml-research-engineer.md` + skills: `create-dataset`, `create-eval` |
-| Code changes & mechanical breadth | skills: `implement`, `create-sprints` (sprint batching) |
-| Emergency fix | skills: `hotfix` |
-| Stress-testing a plan/idea | skills: `grill-me` |
-| Ending a thread / new thread | skills: `handoff` |
-| Frontend polish pass | role `frontend-engineer.md` + `impeccable` (see THIRD_PARTY.md) |
+| Task                                   | Read                                                                                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any task, always                       | `GLOBAL_RULES.md`                                                                                                                                 |
+| Writing/modifying backend code         | `GLOBAL_RULES.md` + `roles/backend-engineer.md` + `style-guides/general.md` + the language guide (`style-guides/rust.md` / `go.md` / `python.md`) |
+| Writing/modifying frontend code        | `GLOBAL_RULES.md` + `roles/frontend-engineer.md` + `style-guides/general.md` + `style-guides/design.md` + `style-guides/typescript-react.md`      |
+| Architectural decisions / new features | `GLOBAL_RULES.md` + `roles/system-architect.md` + skills: `shape-first`, `architect`, `create-spec`, `validate`                                   |
+| Planning implementation                | skills: `create-plan`, `create-loop`, `modify-plan`                                                                                               |
+| Testing, evals & mutation validation   | `roles/test-engineer.md` + `style-guides/testing.md` + skills: `create-test`, `qa`, `mutate`                                                      |
+| Autonomous subagent loops              | skills: `create-loop`, `orchestrate`                                                                                                              |
+| Verifying/reviewing evidence           | `roles/qa-engineer.md` + skills: `review`, `feedback-review`                                                                                      |
+| Debugging a regression                 | skills: `rca`                                                                                                                                     |
+| Tracing runtime control flow           | skills: `trace`                                                                                                                                   |
+| ML model/data work                     | `roles/ml-research-engineer.md` + skills: `create-dataset`, `create-eval`                                                                         |
+| Code changes & mechanical breadth      | skills: `implement`, `create-sprints` (sprint batching)                                                                                           |
+| Emergency fix                          | skills: `hotfix`                                                                                                                                  |
+| Stress-testing a plan/idea             | skills: `grill-me`                                                                                                                                |
+| Ending a thread / new thread           | skills: `handoff`                                                                                                                                 |
+| Frontend polish pass                   | role `frontend-engineer.md` + `impeccable` (see THIRD_PARTY.md)                                                                                   |
 
 ## Resolving Skill References
 

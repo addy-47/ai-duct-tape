@@ -13,16 +13,16 @@ Nothing in this repository is hardcoded to a single project or company product. 
 ai-duct-tape/
 ├── rules/         📜 Global invariants & operational constraints (Rule Zero, Blocker Escalation)
 ├── roles/         🎭 7 specialized agent personas with invariant boundaries and ownership rules
-├── skills/        ⚡ 25 structured workflows (/intent-alignment, /architect, /create-test, /trace, etc.)
+├── skills/        ⚡ 25 structured workflows (/shape-first, /architect, /create-test, /trace, etc.)
 └── style-guides/  📐 Stack-specific & cross-cutting engineering standards (General, Testing, Design, TS, Rust, Go, Python)
 ```
 
-| Pillar | Overview | Read More |
-|---|---|---|
-| **📜 Rules** | Universal constraints that govern every thread and model decision. Establishes Rule Zero (*Ask, Don't Assume*), the 2-Attempt blocker rule, and anti-hallucination policies. | [rules/README.md](rules/README.md) |
-| **🎭 Roles** | Deep personas (Backend, Frontend, Architect, ML Research, QA, Test) equipped with domain mindsets, boundary-leak alerts, and explicit anti-goals. | [roles/README.md](roles/README.md) |
-| **⚡ Skills** | 25 executable workflows triggered as slash commands (`/name`) that guide agents step-by-step through discovery, architecture, planning, and review. | [skills/README.md](skills/README.md) |
-| **📐 Style Guides** | Strict coding, API, testing, and design standards ensuring consistent, high-performance, and accessible code across languages and frameworks. | [style-guides/README.md](style-guides/README.md) |
+| Pillar              | Overview                                                                                                                                                                     | Read More                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| **📜 Rules**        | Universal constraints that govern every thread and model decision. Establishes Rule Zero (_Ask, Don't Assume_), the 2-Attempt blocker rule, and anti-hallucination policies. | [rules/README.md](rules/README.md)               |
+| **🎭 Roles**        | Deep personas (Backend, Frontend, Architect, ML Research, QA, Test) equipped with domain mindsets, boundary-leak alerts, and explicit anti-goals.                            | [roles/README.md](roles/README.md)               |
+| **⚡ Skills**       | 25 executable workflows triggered as slash commands (`/name`) that guide agents step-by-step through discovery, architecture, planning, and review.                          | [skills/README.md](skills/README.md)             |
+| **📐 Style Guides** | Strict coding, API, testing, and design standards ensuring consistent, high-performance, and accessible code across languages and frameworks.                                | [style-guides/README.md](style-guides/README.md) |
 
 ---
 
@@ -32,7 +32,7 @@ AI Duct Tape aligns agent workflows along the entire software development lifecy
 
 ```mermaid
 flowchart LR
-    A[💡 Idea / Request] --> B[🎯 /intent-alignment]
+    A[💡 Idea / Request] --> B[🎯 /shape-first]
     B --> C[📐 /architect & /create-spec]
     C --> D[📋 /create-plan]
     D --> E[🛠️ /implement]
@@ -41,7 +41,7 @@ flowchart LR
     G --> H[🤝 /handoff]
 ```
 
-1. **Discovery & Alignment:** Pressure-test assumptions early (`/intent-alignment`, `/grill-me`).
+1. **Discovery & Alignment:** Pressure-test assumptions early (`/shape-first`, `/grill-me`).
 2. **Architecture & Specification:** Formulate behavioral specs (`/create-spec`) and architecture docs (`/architect`).
 3. **Phased Planning:** Draft detailed step-by-step execution plans (`/create-plan`, `/create-loop`).
 4. **Execution & Implementation:** Implement changes (`/implement`, `/hotfix`, `/create-sprints`).
@@ -55,6 +55,7 @@ flowchart LR
 Copy relevant files directly into your project's agent configuration folder. Do not submodule this repository.
 
 ### 🌐 Full-Stack Project (React/TypeScript + Backend)
+
 ```bash
 rules/global-rules.md            → .agents/rules/global-rules.md
 roles/*.md                       → .agents/rules/
@@ -67,6 +68,7 @@ style-guides/<backend-lang>.md   → .agents/rules/
 ```
 
 ### ⚙️ Backend-Only Microservice (Rust / Go / Python)
+
 ```bash
 rules/global-rules.md            → .agents/rules/global-rules.md
 roles/backend-engineer.md        → .agents/rules/
@@ -80,6 +82,7 @@ style-guides/<language>.md       → .agents/rules/
 ```
 
 ### 🧠 Machine Learning & Data Evaluation
+
 ```bash
 rules/global-rules.md            → .agents/rules/global-rules.md
 roles/ml-research-engineer.md    → .agents/rules/
@@ -99,15 +102,15 @@ style-guides/python.md           → .agents/rules/
 
 ## 🖥️ Agent Host Compatibility
 
-| Host | Roles Placement | Skills Placement |
-|---|---|---|
-| **Antigravity** | `.agents/rules/` | `.agents/skills/` *(⚠️ filter host-specific content)* |
-| **OpenCode (Project)** | `.opencode/` or `.agents/rules/` | `.opencode/skills/` |
-| **OpenCode (Global)** | `~/.config/opencode/` | `~/.config/opencode/skills/` |
-| **Claude Code** | `.claude/` | `.claude/skills/` |
-| **Cursor / Windsurf** | `.cursor/rules/` or `.windsurfrules` | Workflows directory |
+| Host                   | Roles Placement                      | Skills Placement                                      |
+| ---------------------- | ------------------------------------ | ----------------------------------------------------- |
+| **Antigravity**        | `.agents/rules/`                     | `.agents/skills/` _(⚠️ filter host-specific content)_ |
+| **OpenCode (Project)** | `.opencode/` or `.agents/rules/`     | `.opencode/skills/`                                   |
+| **OpenCode (Global)**  | `~/.config/opencode/`                | `~/.config/opencode/skills/`                          |
+| **Claude Code**        | `.claude/`                           | `.claude/skills/`                                     |
+| **Cursor / Windsurf**  | `.cursor/rules/` or `.windsurfrules` | Workflows directory                                   |
 
-*(⚠️ Note: `skills/agy-subagent/` and `/schedule` in `roles/ml-research-engineer.md` are Antigravity-specific features.)*
+_(⚠️ Note: `skills/agy-subagent/` and `/schedule` in `roles/ml-research-engineer.md` are Antigravity-specific features.)_
 
 ---
 

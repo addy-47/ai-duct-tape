@@ -4,7 +4,6 @@ description: Launch and orchestrate persistent, persona-based subagents via the 
 disable-model-invocation: true
 ---
 
-
 # `agy-subagent` — CLI Subagent Orchestration
 
 ## 0. Why This Skill Exists
@@ -12,25 +11,23 @@ disable-model-invocation: true
 Antigravity has two distinct subagent mechanisms:
 
 1. **Native runtime subagents** (`invoke_subagent` / `send_message`) — available in the Antigravity Agent Manager. Isolated tool permissions, async communication, no manual polling.
-2. **CLI subagents via `agy`** — standalone OS processes, state persisted to disk. This is the *only* subagent mechanism available inside the **Antigravity IDE**, which has no native subagent support.
+2. **CLI subagents via `agy`** — standalone OS processes, state persisted to disk. This is the _only_ subagent mechanism available inside the **Antigravity IDE**, which has no native subagent support.
 
 This skill governs case 2. If you're operating in a context where native subagents are available, use those instead — this skill is specifically the IDE workaround.
-
 
 ## 1. Role Roster
 
 Roles map 1:1 to files in `.agents/rules/` of the consuming project (in this repo they live under `roles/` and are copied into the project's `.agents/rules/`). This list reflects the current roster — if a role file is added or removed, update this table, don't let it drift.
 
-| Role | Rule File | Default Scope | Primary Skills (reach for mid-task) |
-|---|---|---|---|
-| Backend Engineer | `backend-engineer.md` | Write-capable | `rca`, `review`, `grill-me` |
-| Frontend Engineer | `frontend-engineer.md` | Write-capable | `impeccable`, `intent-alignment`, `grill-me`, `review` |
+| Role                 | Rule File                 | Default Scope                                                               | Primary Skills (reach for mid-task)                                              |
+| -------------------- | ------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Backend Engineer     | `backend-engineer.md`     | Write-capable                                                               | `rca`, `review`, `grill-me`                                                      |
+| Frontend Engineer    | `frontend-engineer.md`    | Write-capable                                                               | `impeccable`, `shape-first`, `grill-me`, `review`                                |
 | ML Research Engineer | `ml-research-engineer.md` | Write-capable, limited to data/eval artifacts — not production backend code | `feedback-review`, `create-dataset`, `create-eval`, `create-plan`, `create-loop` |
-| Test Engineer | `test-engineer.md` | Write-capable — writes tests, runs harnesses | `create-test`, `qa`, `rca` |
-| QA Engineer | `qa-engineer.md` | Read-only / sandboxed — never writes or executes tests | `review`, `rca`, `agy-subagent` (for batch-scaling large audits — see §5) |
+| Test Engineer        | `test-engineer.md`        | Write-capable — writes tests, runs harnesses                                | `create-test`, `qa`, `rca`                                                       |
+| QA Engineer          | `qa-engineer.md`          | Read-only / sandboxed — never writes or executes tests                      | `review`, `rca`, `agy-subagent` (for batch-scaling large audits — see §5)        |
 
 **Open item, not yet solved:** neither this skill nor `agy` itself currently confirms a granular read-only execution flag — only the binary `--dangerously-skip-permissions` exists. Until a scoped flag is confirmed, "read-only" roles (System Architect, QA) are enforced by their own role file's invariants, not by OS-level sandboxing. Treat this as a real limitation, not a solved constraint — don't assume write access is actually blocked for these roles just because the table says "read-only."
-
 
 ## 2. Prompt Assembly — Template, Not Hardcoded Tasks
 
@@ -62,20 +59,20 @@ agy --conversation {STORED_CONVERSATION_ID} \
 
 `{ROLE_NAME}`, `{ROLE_FILE}`, and `{ROLE_SKILLS}` come from the table in §1. `{TASK_DESCRIPTION}` is written fresh, specific to the actual task at hand — never reused from a previous invocation, never a generic restatement of the role's job description.
 
-
 ## 3. Model Parameter
 
 `{CURRENT_MODEL}` is a placeholder, not a literal. Before the first spawn in a session, confirm the model string you're about to pass is still current — do not carry forward a hardcoded string from a previous session or from this file. Model identifiers change; a skill that hardcodes one goes stale silently, exactly like the paths this project already moved away from. DEFAULT : gemini-3.6-flash-high
-
 
 ## 4. Lifecycle — Init vs. Reuse
 
 Subagents are persistent across the full conversation thread. Never spawn a duplicate subagent for a role that already has an active conversation ID in this thread.
 
 ### Step 1 — Check for an existing conversation
+
 Before spawning, check whether this thread already has a stored `{role: conversation_id}` mapping for the role you need. If yes, skip to Step 3 (reuse). If no, continue.
 
 ### Step 2 — Spawn and capture the ID
+
 `agy` does not print its conversation ID to stdout on spawn — this was confirmed directly against the CLI, not assumed. The ID must be recovered from the filesystem:
 
 ```bash
@@ -88,13 +85,12 @@ This is a temporal-ordering lookup — it has a real race condition if multiple 
 - After capture, sanity-check the result looks like a plausible UUID before storing it. If it doesn't, or if you have reason to think another process might have written to that directory concurrently, stop and confirm rather than silently trusting it.
 
 ### Step 3 — Store and reuse
-Keep the `{role: conversation_id}` mapping for the duration of the thread. All subsequent tasks for that role reuse the stored ID via `--conversation`. If you need the mapping to survive across sessions (not just this thread), persist it somewhere durable — but don't invent a new canonical path for that without confirming it with the user first.
 
+Keep the `{role: conversation_id}` mapping for the duration of the thread. All subsequent tasks for that role reuse the stored ID via `--conversation`. If you need the mapping to survive across sessions (not just this thread), persist it somewhere durable — but don't invent a new canonical path for that without confirming it with the user first.
 
 ## 5. Scaling Large Audits (Primarily QA)
 
-When a subagent's task is too large to process directly — e.g. QA auditing 100 reports at 200 lines each — spawning a *further* subagent isn't the first move, judgment about the actual constraint is. The role doing this should be able to state afterward what it read directly, what was summarized, what was delegated, and why that adds up to real coverage rather than a shortcut. This skill is the mechanism for the delegation piece when delegation is actually the right call — it is not a substitute for that judgment.
-
+When a subagent's task is too large to process directly — e.g. QA auditing 100 reports at 200 lines each — spawning a _further_ subagent isn't the first move, judgment about the actual constraint is. The role doing this should be able to state afterward what it read directly, what was summarized, what was delegated, and why that adds up to real coverage rather than a shortcut. This skill is the mechanism for the delegation piece when delegation is actually the right call — it is not a substitute for that judgment.
 
 ## 6. Summary Checklist
 

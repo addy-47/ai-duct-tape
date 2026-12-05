@@ -1,64 +1,22 @@
 ---
 name: handoff
-description: Generate a structured handoff artifact consolidating thread context, open decisions, file changes, and next steps for resuming seamlessly in a new conversation session. Trigger on "prepare handoff", "wrap up this session", "summarize for new thread", or "create thread handover".
-disable-model-invocation: true
+description: Capture thread state, decisions, dead ends, and the exact next step into a concise handoff artifact so a fresh session can resume without re-deriving context. Trigger on "prepare handoff", "wrap up this session", "summarize for new thread", or "create thread handover".
 ---
 
+Produce a self-contained `handoff.md` for a fresh agent (or human) with zero prior thread history.
 
-Read everything in context — the full thread, implementation plan, any docs provided.
+## What earns a place
+Do not duplicate what already lives in the repo (`git diff`, plan files, specs,  `work_log.md`) — point to those files instead. Capture only what would be lost when this thread closes:
 
-Do NOT summarize loosely. Every section must be precise enough that a new thread with zero prior context can continue without ambiguity.
+1. **Where we are:** Current state in 2–4 lines, exact stopping point, and what is verified vs. unverified (cite the check run, or explicitly mark unverified).
+2. **Authoritative pointers:** Exact paths to the active spec, plan, modified files, or work log the next session must read first.
+3. **Decisions & dead ends:** Key choices made *and why*, plus failed approaches or rejected hypotheses so the next session does not retry them.
+4. **Landmines & open blockers:** Unresolved bugs, unconfirmed assumptions, or deferred risks that will bite the next agent if hidden.
+5. **Next concrete step:** The single immediate action to start the next session — specific enough to execute without re-exploring.
 
-## Output: handoff.md
+## Rules
+- **Fluid shape:** Use only the sections that have real content. Omit empty sections rather than writing "None" across a rigid template.
+- **Zero hand-waving:** Name exact files, symbols, commands, and error messages. "Fixed the auth bug" is useless; "`src/auth/token.go` — fixed nil panic on expired refresh; `go test ./src/auth/...` passed" is actionable.
+- **No harness lock-in:** Do not emit rigid `ROLE: @... / PLAN: ...` boilerplate. Write plain Markdown that works in any agent or for a human.
 
-### Project State
-One paragraph. What this project is, where it currently stands, what is working and verified.
-
-### Completed This Thread
-For each phase or task completed:
-- What was done
-- Validation status (passed / partial / skipped — with reason)
-- Any fixes applied
-
-### In Progress
-- What was started but not completed
-- Exact stopping point
-- What the next step is
-
-### Pending / Not Started
-- What remains in the current implementation plan
-- In order
-
-### Decisions Made
-For each architectural or technical decision made this thread:
-- What was decided
-- Why
-- Any tradeoffs accepted
-
-### Open Questions
-Anything unresolved, flagged, or deferred that the next thread needs to be aware of.
-
-### Warnings & Known Issues
-- Anything flagged during this thread that was not fixed
-- Any ⚠️ risks or 🐛 bugs identified but deferred
-
-### How to Resume
-Exact thread opener for the next session — ready to copy-paste:
-ROLE: @[role-file]
-CONTEXT:
-
-[current state in one line]
-[source of truth files]
-[what is done]
-[current task]
-PLAN: [plan file]
-TASK: [exact next step]
-
-
-Present handoff.md and wait for review before closing the thread.
-Do not summarize — capture precisely.
-
-## Points to keep in mind while generating handoff.md
-
-- this handoff.md will be used to start a new thread, so it should be self-contained and provide enough information for the new agent to understand the project and continue the work.
-- this new agent will not necessarily be antigravity , it could be claude , opencode , copilot , or even a human who is not aware of the project.
+Present `handoff.md` and wait for confirmation before closing the thread.

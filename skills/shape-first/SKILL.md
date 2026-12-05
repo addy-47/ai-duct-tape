@@ -1,11 +1,11 @@
 ---
-name: intent-alignment
+name: shape-first
 description: Align on shape and process before any exploration or execution begins. Use whenever starting a new feature, workflow, or task where the process itself needs to be agreed — before reading files, before planning, before touching tools. Trigger on "let's build X", "help me do Y", "I want a workflow for Z", or any request where jumping straight to exploration would waste tokens on a shape that turns out wrong.
 ---
 
 # Intent Alignment
 
-The failure this exists to prevent: exploring, planning, or building before the *shape* of the request is agreed. Shaping is cheap — it's chat. Exploration is expensive — it's tool calls. Never let the expensive thing happen before the cheap thing is confirmed.
+The failure this exists to prevent: exploring, planning, or building before the _shape_ of the request is agreed. Shaping is cheap — it's chat. Exploration is expensive — it's tool calls. Never let the expensive thing happen before the cheap thing is confirmed.
 
 ## Step 0: Is there real ambiguity?
 
@@ -36,8 +36,8 @@ Present the skeleton and stop. Don't plan, don't explore, don't start step 1 of 
 Once approved, the skeleton is the standing reference for the rest of the task — check items off it as they're done rather than redrafting it.
 
 - Work one step of the skeleton at a time unless told otherwise. Finishing a step is not license to start the next one or pre-solve it "for convenience."
-- Exploration is now allowed, but only in service of the *current* step. Don't read, list, or search anything the current step doesn't require.
-- Baseline conduct (not asking when you should, not silently narrowing scope, defaulting to search for fast-moving ecosystem facts) is already governed by GEMINI.md — this skill doesn't restate those rules, it just gates *when* execution is allowed to start.
+- Exploration is now allowed, but only in service of the _current_ step. Don't read, list, or search anything the current step doesn't require.
+- Baseline conduct (not asking when you should, not silently narrowing scope, defaulting to search for fast-moving ecosystem facts) is already governed by GEMINI.md — this skill doesn't restate those rules, it just gates _when_ execution is allowed to start.
 - If satisfying the current step would require going outside what the skeleton scoped for it, stop and ask rather than widening it quietly.
 
 ## Rules
