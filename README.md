@@ -88,11 +88,11 @@ rules/global-rules.md            → .agents/rules/global-rules.md
 roles/ml-research-engineer.md    → .agents/rules/
 roles/qa-engineer.md             → .agents/rules/
 roles/test-engineer.md           → .agents/rules/
-skills/create-dataset/SKILL.md   → .agents/skills/create-dataset/SKILL.md
-skills/create-eval/SKILL.md      → .agents/skills/create-eval/SKILL.md
-skills/create-test/SKILL.md      → .agents/skills/create-test/SKILL.md
-skills/qa/SKILL.md               → .agents/skills/qa/SKILL.md
-skills/mutate/SKILL.md           → .agents/skills/mutate/SKILL.md
+skills/ml/create-dataset/SKILL.md   → .agents/skills/create-dataset/SKILL.md
+skills/ml/create-eval/SKILL.md      → .agents/skills/create-eval/SKILL.md
+skills/verification/create-test/SKILL.md      → .agents/skills/create-test/SKILL.md
+skills/verification/qa/SKILL.md               → .agents/skills/qa/SKILL.md
+skills/verification/mutate/SKILL.md           → .agents/skills/mutate/SKILL.md
 style-guides/general.md          → .agents/rules/
 style-guides/testing.md          → .agents/rules/
 style-guides/python.md           → .agents/rules/
