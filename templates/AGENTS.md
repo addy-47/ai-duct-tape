@@ -45,6 +45,7 @@ Load the matching rule in `.agents/rules/` and invoke the corresponding skill be
 | **Architecture & Planning** | `architecture-invariants.md` | `/architect`, `/create-spec`, `/create-plan` |
 | **Backend Services & APIs** | `architecture-invariants.md`, `backend-contracts.md`, `telemetry-seams.md` | `/implement` |
 | **Frontend & UI** | `architecture-invariants.md`, `frontend-architecture.md` | `/implement` |
+| **CLI & Terminal UI** | `cli-and-tui.md`, `architecture-invariants.md` | `/implement` |
 | **Docker, Env & Deployment** | `infra-and-security.md` | `/implement`, `/validate` |
 | **Testing, QA & Mutation** | `testing-governance.md` *(fresh subagent / clean session only)* | `/create-test`, `/qa`, `/mutate` |
 | **Code Review & Debugging** | Matching layer rules above | `/review`, `/rca`, `/trace` |

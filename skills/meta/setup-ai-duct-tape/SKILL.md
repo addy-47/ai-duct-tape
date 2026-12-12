@@ -32,9 +32,10 @@ Run a concise `/grill-me` pass (3 focused questions, each with a recommended def
 1. **Scope & Bundle Selection:**
    - *Scope:* Project-level install (`.agents/`) or user-global install?
    - *Bundle:* Which capability profile fits this repo?
-     - **Full-Stack:** All `rules/` (`architecture-invariants`, `backend-contracts`, `telemetry-seams`, `frontend-architecture`, `infra-and-security`, `testing-governance`), core roles (`system-architect`, `backend-engineer`, `frontend-engineer`, `test-engineer`, `qa-engineer`), and `discovery`, `planning`, `execution`, `verification`, `meta` skills.
+     - **Full-Stack:** All `rules/` (`architecture-invariants`, `backend-contracts`, `telemetry-seams`, `frontend-architecture`, `cli-and-tui`, `infra-and-security`, `testing-governance`), core roles (`system-architect`, `backend-engineer`, `frontend-engineer`, `test-engineer`, `qa-engineer`), and `discovery`, `planning`, `execution`, `verification`, `meta` skills.
      - **Backend / Service:** `architecture-invariants`, `backend-contracts`, `telemetry-seams`, `infra-and-security`, `testing-governance` + backend/architect/test/qa roles + core SDLC skills.
      - **Frontend / UI:** `architecture-invariants`, `frontend-architecture`, `testing-governance` + frontend/architect/test/qa roles + core SDLC skills.
+     - **CLI / TUI:** `architecture-invariants`, `cli-and-tui`, `infra-and-security`, `testing-governance` + backend/architect/test/qa roles + core SDLC skills.
      - **ML & Evaluation:** `architecture-invariants`, `infra-and-security`, `testing-governance` + `ml-research-engineer`, `test-engineer`, `qa-engineer` + `ml/`, `discovery/`, `planning/`, `verification/`, `meta/` skills.
      - **Custom:** User selects specific rule files, roles, and skill categories (`discovery`, `planning`, `execution`, `verification`, `ml`, `meta`).
 2. **Global User Rules (`templates/GLOBAL_RULES.md`):**
